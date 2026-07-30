@@ -1,0 +1,91 @@
+<script>
+
+let members = [];
+
+window.onload = function () {
+
+  google.script.run
+    .withSuccessHandler(loadMembers)
+    .getMembersForSearch();
+
+  document
+    .getElementById("search")
+    .addEventListener("keyup", filterMembers);
+
+};
+
+function loadMembers(data){
+
+  members = data;
+
+  renderTable(members);
+
+}
+
+function filterMembers(){
+
+  const search =
+    document.getElementById("search")
+      .value
+      .toLowerCase()
+      .trim();
+
+  const filtered = members.filter(function(member){
+
+    return (
+
+      String(member.memberID).toLowerCase().includes(search) ||
+
+      String(member.name).toLowerCase().includes(search) ||
+
+      String(member.phone).toLowerCase().includes(search) ||
+
+      String(member.email).toLowerCase().includes(search)
+
+    );
+
+  });
+
+  renderTable(filtered);
+
+}
+
+function renderTable(list){
+
+  const tbody =
+    document.getElementById("results");
+
+  tbody.innerHTML = "";
+
+  if(list.length === 0){
+
+    tbody.innerHTML =
+      "<tr><td colspan='4'>No members found.</td></tr>";
+
+    return;
+
+  }
+
+  list.forEach(function(member){
+
+    tbody.innerHTML += `
+
+      <tr>
+
+        <td>${member.memberID}</td>
+
+        <td>${member.name}</td>
+
+        <td>${member.status}</td>
+
+        <td>${member.phone}</td>
+
+      </tr>
+
+    `;
+
+  });
+
+}
+
+</script>
